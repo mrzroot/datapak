@@ -1,9 +1,17 @@
+<p align="center"><img src=".github/assets/banner.svg" alt="DataPak — Clean data. Keep it local." width="100%"></p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License MIT" src="https://img.shields.io/github/license/mrzroot/datapak?style=flat-square"></a>
+  <img alt="TypeScript &amp; React" src="https://img.shields.io/badge/TypeScript-React%20%2B%20Three.js-1d4ed8?style=flat-square">
+  <img alt="100% Client-Side" src="https://img.shields.io/badge/privacy-100%25%20in--browser-047857?style=flat-square">
+  <a href="https://github.com/mrzroot/datapak/commits"><img alt="Last commit" src="https://img.shields.io/github/last-commit/mrzroot/datapak?style=flat-square"></a>
+</p>
+
+<p align="center"><a href="https://mrzroot.github.io/datapak/?lang=en">Website &amp; Data Lab</a> · <a href="https://mrzroot.github.io/datapak/?lang=fa">سایت فارسی</a> · <a href="README.fa.md">فارسی</a> · <a href="LICENSE">License</a></p>
+
 # DataPak (دیتاپاک)
 
-[Open the DataPak workbench](https://mrzroot.github.io/datapak/?lang=en)
-
-**Privacy-first, 100% client-side CSV/JSON cleaning, Iranian PII redaction, file diffing, and profiling laboratory.**  
-[نسخه فارسی README.fa.md](./README.fa.md)
+**Privacy-first, 100% client-side CSV/JSON cleaning, Iranian PII redaction, file diffing, and profiling laboratory.**
 
 ## Features
 - **Zero Server Uploads**: All parsing, cleaning, redaction, and visualization happen strictly inside browser memory.

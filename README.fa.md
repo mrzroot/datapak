@@ -1,9 +1,17 @@
+<p align="center"><img src=".github/assets/banner.svg" alt="دیتاپاک (DataPak) — داده را تمیز کن، همین‌جا نگهش دار" width="100%"></p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="مجوز MIT" src="https://img.shields.io/github/license/mrzroot/datapak?style=flat-square"></a>
+  <img alt="TypeScript و React" src="https://img.shields.io/badge/TypeScript-React%20%2B%20Three.js-1d4ed8?style=flat-square">
+  <img alt="صددرصد محلی" src="https://img.shields.io/badge/privacy-100%25%20in--browser-047857?style=flat-square">
+  <a href="https://github.com/mrzroot/datapak/commits"><img alt="آخرین کمیت" src="https://img.shields.io/github/last-commit/mrzroot/datapak?style=flat-square"></a>
+</p>
+
+<p align="center"><a href="https://mrzroot.github.io/datapak/?lang=fa">سایت و آزمایشگاه داده</a> · <a href="README.md">English README</a> · <a href="LICENSE">مجوز MIT</a></p>
+
 # دیتاپاک (`DataPak`)
 
-[دیتاپاک را باز کنید](https://mrzroot.github.io/datapak/?lang=fa)
-
-**آزمایشگاه حریم‌خصوصی‌محور و کاملاً آفلاین برای پاک‌سازی، سانسور داده‌های حساس ایرانی، مقایسه و نمودارگیری CSV و JSON داخل مرورگر.**  
-[English README](./README.md)
+**آزمایشگاه حریم‌خصوصی‌محور و کاملاً آفلاین برای پاک‌سازی، سانسور داده‌های حساس ایرانی، مقایسه و نمودارگیری CSV و JSON داخل مرورگر.**
 
 ## امکانات کلیدی
 - **۱۰۰٪ سمت کلاینت (بدون آپلود به سرور):** هیچ داده‌ای از سیستم شما خارج نمی‌شود.

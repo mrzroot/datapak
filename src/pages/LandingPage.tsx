@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowDown, Database, EyeOff, FileSpreadsheet, GitCompare, Shield } from 'lucide-react';
 import type { PiiMatchKind } from '../types';
 import { HeroMatrix3D } from '../components/HeroMatrix3D';
+import { PurifyPrismCanvas } from '../components/PurifyPrismCanvas';
 import { redactTextPii } from '../lib/pii';
 import { useDataStore } from '../store/useDataStore';
 import './landing.css';
@@ -22,23 +23,30 @@ export function LandingPage({ onOpenApp }: { onOpenApp: (tab?: string) => void }
   const [raw, setRaw] = useState(sample);
   const [mode, setMode] = useState<'mask' | 'remove'>('mask');
   const [step, setStep] = useState(0);
+  const heroHostRef = useRef<HTMLElement | null>(null);
   const preview = redactTextPii(raw, kinds, mode);
   const current = path[step];
   const example = () => { if (!table.rows.length) loadDemoDataset(); onOpenApp('workspace'); };
 
   return <main className="dp-wrap dp-story">
-    <section className="dp-story-hero" aria-labelledby="dp-h1">
-      <div>
-        <p className="dp-kicker">{t('01 / IN-BROWSER DATA LAB', '۰۱ / آزمایشگاه داده در مرورگر')}</p>
-        <h1 id="dp-h1">{t('Clean data.\nKeep it local.', 'داده را تمیز کن.\nهمین‌جا نگهش دار.')}</h1>
-        <p className="dp-intro">{t('Turn a messy CSV or JSON file into a dataset you can review and share on your terms. DataPak works inside your browser without uploading the file.', 'CSV یا JSON نامرتب را به داده‌ای قابل‌بررسی تبدیل کنید. دیتاپاک داده را داخل مرورگر پردازش می‌کند و فایل را آپلود نمی‌کند.')}</p>
-        <div className="dp-story-actions">
-          <button className="btn primary" onClick={() => onOpenApp('workspace')}>{t('Open Data Lab', 'ورود به آزمایشگاه')}</button>
-          <button className="btn" onClick={example}>{t('Try sample dataset', 'امتحان دادهٔ نمونه')}</button>
-          <a className="btn" href="#privacy-preview" onClick={e => { e.preventDefault(); const target = document.querySelector<HTMLElement>('#privacy-preview'); target?.focus({ preventScroll: true }); target?.scrollIntoView(); }}>{t('Try redaction', 'امتحان پوشاندن داده')} <ArrowDown size={16} aria-hidden="true" /></a>
+    <section className="dp-hero-stage" ref={heroHostRef} aria-labelledby="dp-h1">
+      <PurifyPrismCanvas hostRef={heroHostRef} />
+      <div className="dp-story-hero">
+        <div>
+          <p className="dp-kicker">{t('01 / IN-BROWSER DATA LAB', '۰۱ / آزمایشگاه داده در مرورگر')}</p>
+          <h1 id="dp-h1">{t('Clean data.\nKeep it local.', 'داده را تمیز کن.\nهمین‌جا نگهش دار.')}</h1>
+          <p className="dp-intro">{t('Turn a messy CSV or JSON file into a dataset you can review and share on your terms. DataPak works inside your browser without uploading the file.', 'CSV یا JSON نامرتب را به داده‌ای قابل‌بررسی تبدیل کنید. دیتاپاک داده را داخل مرورگر پردازش می‌کند و فایل را آپلود نمی‌کند.')}</p>
+          <div className="dp-story-actions">
+            <button className="btn primary" onClick={() => onOpenApp('workspace')}>{t('Open Data Lab', 'ورود به آزمایشگاه')}</button>
+            <button className="btn" onClick={example}>{t('Try sample dataset', 'امتحان دادهٔ نمونه')}</button>
+            <a className="btn" href="#privacy-preview" onClick={e => { e.preventDefault(); const target = document.querySelector<HTMLElement>('#privacy-preview'); target?.focus({ preventScroll: true }); target?.scrollIntoView(); }}>{t('Try redaction', 'امتحان پوشاندن داده')} <ArrowDown size={16} aria-hidden="true" /></a>
+          </div>
+          <p style={{ marginTop: 12, fontSize: '0.84rem', color: 'var(--muted)' }}>
+            {t('Click anywhere in the backdrop to stream a batch through the purification prism.', 'برای عبور موج داده‌های خام از منشور پالایش و سانسور، در پس‌زمینه کلیک کنید.')}
+          </p>
         </div>
+        <HeroMatrix3D lang={lang} />
       </div>
-      <HeroMatrix3D lang={lang} />
     </section>
 
     <section className="dp-story-section dp-preview" id="privacy-preview" tabIndex={-1} aria-labelledby="dp-preview-title">
