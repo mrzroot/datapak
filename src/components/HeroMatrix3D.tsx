@@ -11,10 +11,12 @@ export function HeroMatrix3D({ lang = 'fa' }: Props) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [organized, setOrganized] = useState(true);
   const organizedRef = useRef(true);
+  const renderStatic = useRef<(() => void) | null>(null);
   const [webglOk, setWebglOk] = useState(true);
 
   useEffect(() => {
     organizedRef.current = organized;
+    renderStatic.current?.();
   }, [organized]);
 
   useEffect(() => {
@@ -84,6 +86,7 @@ export function HeroMatrix3D({ lang = 'fa' }: Props) {
     scene.add(points);
 
     let raf = 0;
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const clock = new THREE.Clock();
     const tick = () => {
       const t = clock.getElapsedTime();
@@ -98,7 +101,21 @@ export function HeroMatrix3D({ lang = 'fa' }: Props) {
       renderer.render(scene, camera);
       raf = requestAnimationFrame(tick);
     };
-    tick();
+    const renderFrame = () => {
+      if (!motionPreference.matches) return;
+      curPos.set(organizedRef.current ? gridPos : chaosPos);
+      (geo.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
+      points.rotation.set(0.25, 0.4, 0);
+      renderer.render(scene, camera);
+    };
+    renderStatic.current = renderFrame;
+    const syncMotion = () => {
+      cancelAnimationFrame(raf);
+      if (motionPreference.matches) renderFrame();
+      else tick();
+    };
+    syncMotion();
+    motionPreference.addEventListener('change', syncMotion);
 
     const onResize = () => {
       const nw = el.clientWidth || 420;
@@ -106,13 +123,19 @@ export function HeroMatrix3D({ lang = 'fa' }: Props) {
       camera.aspect = nw / nh;
       camera.updateProjectionMatrix();
       renderer.setSize(nw, nh);
+      renderFrame();
     };
     window.addEventListener('resize', onResize);
 
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', onResize);
+      motionPreference.removeEventListener('change', syncMotion);
+      renderStatic.current = null;
+      geo.dispose();
+      mat.dispose();
       renderer.dispose();
+      renderer.domElement.remove();
     };
   }, []);
 
@@ -134,7 +157,7 @@ export function HeroMatrix3D({ lang = 'fa' }: Props) {
       <div
         ref={hostRef}
         onClick={() => setOrganized((v) => !v)}
-        title="Click to toggle Clean Matrix vs Raw Chaos"
+        title={lang === 'fa' ? 'مرتب یا پراکنده کردن ماتریس نمایشی' : 'Toggle clean or scattered sample matrix'}
         style={{
           width: '100%',
           height: 305,
@@ -147,6 +170,7 @@ export function HeroMatrix3D({ lang = 'fa' }: Props) {
       />
       <button
         type="button"
+        aria-pressed={organized}
         className="btn sm"
         onClick={() => setOrganized((v) => !v)}
         style={{ position: 'absolute', bottom: 12, insetInlineEnd: 12 }}

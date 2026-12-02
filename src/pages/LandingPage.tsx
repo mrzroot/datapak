@@ -1,104 +1,100 @@
 import { useState } from 'react';
-import { EyeOff, FileSpreadsheet, GitCompare, Shield } from 'lucide-react';
+import { ArrowDown, Database, EyeOff, FileSpreadsheet, GitCompare, Shield } from 'lucide-react';
+import type { PiiMatchKind } from '../types';
 import { HeroMatrix3D } from '../components/HeroMatrix3D';
 import { redactTextPii } from '../lib/pii';
 import { useDataStore } from '../store/useDataStore';
+import './landing.css';
 
-interface Props {
-  onOpenApp: (tab?: string) => void;
-}
+const kinds: PiiMatchKind[] = ['national_id', 'sheba', 'bank_card', 'iran_mobile', 'email'];
+const sample = 'ردیف آزمایشی / Sample row: INV-001 | sample@example.invalid';
+const path = [
+  { icon: Database, fa: 'ابتدا بخوانید', en: 'Inspect the source', bodyFa: 'فایل CSV خروجی اکسل یا آرایهٔ JSON را وارد کنید. قبل از تغییر، چند ردیف را کنار نسخهٔ اصلی نگاه کنید.', bodyEn: 'Open a CSV exported by your spreadsheet editor or a JSON array, then inspect a few rows against the original.', tab: 'workspace' },
+  { icon: FileSpreadsheet, fa: 'بی‌نظمی را جدا کنید', en: 'Clean a working copy', bodyFa: 'فاصله‌ها و شکل حروف را یکدست کنید. ستون کلید را برای پیدا کردن تکراری‌ها انتخاب کنید و نتیجه را با Undo قابل برگشت نگه دارید.', bodyEn: 'Normalize spacing and letter forms. Decide which columns define a duplicate; the cleaning workspace supports Undo.', tab: 'clean' },
+  { icon: EyeOff, fa: 'پیش از خروجی بپوشانید', en: 'Review sensitive fields', bodyFa: 'فقط دسته‌های لازم را برای پوشاندن انتخاب کنید و قبل از خروجی، نمونهٔ نتیجه را دستی مرور کنید.', bodyEn: 'Select which recognized patterns to redact, then manually review the result before export.', tab: 'pii' },
+  { icon: GitCompare, fa: 'نتیجه را مقایسه کنید', en: 'Compare the versions', bodyFa: 'نسخهٔ اولیه و نسخهٔ آماده را کنار هم بگذارید و تغییرات سلول‌ها را ببینید.', bodyEn: 'Compare the original and the prepared version side by side to see changed cells.', tab: 'diff' },
+];
 
-export function LandingPage({ onOpenApp }: Props) {
+export function LandingPage({ onOpenApp }: { onOpenApp: (tab?: string) => void }) {
   const { lang, loadDemoDataset, table } = useDataStore();
-  const [rawText, setRawText] = useState(
-    'مشتری: علی رضایی | موبایل: 09123456789 | کد ملی: 0010000005 | شبا: IR120170000000100200300405 | email: ali@example.ir',
-  );
+  const fa = lang === 'fa';
+  const t = (en: string, ir: string) => fa ? ir : en;
+  const [raw, setRaw] = useState(sample);
+  const [mode, setMode] = useState<'mask' | 'remove'>('mask');
+  const [step, setStep] = useState(0);
+  const preview = redactTextPii(raw, kinds, mode);
+  const current = path[step];
+  const example = () => { if (!table.rows.length) loadDemoDataset(); onOpenApp('workspace'); };
 
-  const redacted = redactTextPii(
-    rawText,
-    ['national_id', 'sheba', 'bank_card', 'iran_mobile', 'email'],
-    'mask',
-  );
-
-  const badgeCount = lang === 'fa' ? redacted.replacements.toLocaleString('fa-IR') : redacted.replacements;
-
-  return (
-    <main className="dp-wrap" style={{ paddingBottom: 56 }}>
-      <section style={{ padding: '42px 0 32px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: 30, alignItems: 'center' }}>
-        <div>
-          <span className="badge ok" style={{ marginBottom: 14 }}>
-            {lang === 'fa' ? '۱۰۰٪ داخل مرورگر · بدون آپلود به سرور' : '100% Client-Side · Zero Server Uploads'}
-          </span>
-          <h1 style={{ fontSize: 'clamp(28px, 4.2vw, 44px)', lineHeight: 1.2, margin: '0 0 14px', fontWeight: 900 }}>
-            {lang === 'fa'
-              ? 'آزمایشگاه حریم‌خصوصی‌محور پاک‌سازی، سانسور و مقایسه CSV و JSON'
-              : 'Privacy-first browser lab for cleaning, redacting, diffing & profiling CSV/JSON'}
-          </h1>
-          <p style={{ color: 'var(--muted)', fontSize: 16, margin: '0 0 22px', maxWidth: '54ch' }}>
-            {lang === 'fa'
-              ? 'فایل‌های اکسل/CSV و JSON را بدون ارسال به هیچ سروری باز کنید؛ فاصله‌ها و حروف عربی را استاندارد کنید، ردیف‌های تکراری را حذف کنید و کدملی، شبا، کارت بانکی و موبایل ایرانی را قبل از اشتراک‌گذاری سانسور کنید.'
-              : 'Process sensitive datasets locally inside your browser: deduplicate rows, normalize Persian characters & digits, redact Iranian National IDs / Sheba IBANs / bank cards, diff two files, and inspect distributions.'}
-          </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-            <button className="btn primary" onClick={() => onOpenApp('workspace')}>
-              {lang === 'fa' ? 'ورود به آزمایشگاه' : 'Open Data Lab'}
-            </button>
-            <button
-              className="btn violet"
-              onClick={() => {
-                if (!table.rows.length) loadDemoDataset();
-                onOpenApp('workspace');
-              }}
-            >
-              {lang === 'fa' ? 'باز کردن با داده کثیف نمونه' : 'Try Dirty Demo CSV'}
-            </button>
-            <a className="btn" href="https://github.com/mrzroot/datapak" target="_blank" rel="noreferrer">GitHub ↗</a>
-          </div>
+  return <main className="dp-wrap dp-story">
+    <section className="dp-story-hero" aria-labelledby="dp-h1">
+      <div>
+        <p className="dp-kicker">{t('01 / IN-BROWSER DATA LAB', '۰۱ / آزمایشگاه داده در مرورگر')}</p>
+        <h1 id="dp-h1">{t('Clean data.\nKeep it local.', 'داده را تمیز کن.\nهمین‌جا نگهش دار.')}</h1>
+        <p className="dp-intro">{t('Turn a messy CSV or JSON file into a dataset you can review and share on your terms. DataPak works inside your browser without uploading the file.', 'CSV یا JSON نامرتب را به داده‌ای قابل‌بررسی تبدیل کنید. دیتاپاک داده را داخل مرورگر پردازش می‌کند و فایل را آپلود نمی‌کند.')}</p>
+        <div className="dp-story-actions">
+          <button className="btn primary" onClick={() => onOpenApp('workspace')}>{t('Open Data Lab', 'ورود به آزمایشگاه')}</button>
+          <button className="btn" onClick={example}>{t('Try sample dataset', 'امتحان دادهٔ نمونه')}</button>
+          <a className="btn" href="#privacy-preview" onClick={e => { e.preventDefault(); const target = document.querySelector<HTMLElement>('#privacy-preview'); target?.focus({ preventScroll: true }); target?.scrollIntoView(); }}>{t('Try redaction', 'امتحان پوشاندن داده')} <ArrowDown size={16} aria-hidden="true" /></a>
         </div>
+      </div>
+      <HeroMatrix3D lang={lang} />
+    </section>
 
-        <HeroMatrix3D lang={lang} />
-      </section>
+    <section className="dp-story-section dp-preview" id="privacy-preview" tabIndex={-1} aria-labelledby="dp-preview-title">
+      <header>
+        <p className="dp-kicker">{t('02 / LIVE REDACTION', '۰۲ / پوشاندن زنده')}</p>
+        <h2 id="dp-preview-title">{t('See what gets hidden','ببینید چه چیزی پوشانده می‌شود')}</h2>
+        <p>{t('Edit the fictional sample. The live preview uses the same local redaction function as the tool. A recognized pattern is not proof of identity.', 'نمونهٔ ساختگی را ویرایش کنید. پیش‌نمایش از همان تابع محلی ابزار استفاده می‌کند. تطابق الگو هویت کسی را اثبات نمی‌کند.')}</p>
+      </header>
+      <div className="dp-mode" role="group" aria-label={t('Redaction method', 'روش پوشاندن')}>
+        <button className="btn" aria-pressed={mode === 'mask'} onClick={() => setMode('mask')}>{t('Partial mask', 'پوشاندن بخشی')}</button>
+        <button className="btn" aria-pressed={mode === 'remove'} onClick={() => setMode('remove')}>{t('Replace with type tag', 'جایگزینی با برچسب نوع')}</button>
+        <button className="btn" onClick={() => { setRaw(sample); setMode('mask'); }}>{t('Reset example', 'بازنشانی نمونه')}</button>
+      </div>
+      <div className="dp-preview-grid">
+        <label>{t('Input text', 'متن ورودی')}<textarea className="textarea" dir="auto" maxLength={4000} value={raw} onChange={(e) => setRaw(e.target.value)} /></label>
+        <label>{t('Redacted output', 'خروجی پوشانده‌شده')}<textarea className="textarea" dir="auto" readOnly value={preview.text} /></label>
+      </div>
+      <output aria-live="polite">{t('Matches replaced: ', 'تعداد موارد جایگزین‌شده: ')}{preview.replacements.toLocaleString(fa ? 'fa-IR' : 'en')}</output>
+    </section>
 
-      {/* Live PII Redactor Sandbox */}
-      <section className="card" style={{ marginBottom: 30 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
-          <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-            <EyeOff size={17} color="var(--cobalt)" />
-            {lang === 'fa' ? 'تست زنده سانسور داده‌های حساس ایرانی (کدملی، شبا، موبایل، ایمیل)' : 'Live Iranian PII Redaction Sandbox'}
-          </strong>
-          <span className="badge warn">
-            {lang === 'fa' ? `${badgeCount} مورد شناسایی و ماسک شد` : `${badgeCount} sensitive matches masked`}
-          </span>
-        </div>
-        <div className="grid-2">
-          <textarea className="textarea" value={rawText} onChange={(e) => setRawText(e.target.value)} aria-label="Raw sensitive text" />
-          <textarea className="textarea" readOnly value={redacted.text} aria-label="Redacted output" />
-        </div>
-      </section>
+    <section className="dp-story-section dp-runbook" aria-labelledby="dp-process">
+      <p className="dp-kicker">{t('03 / WORKFLOW', '۰۳ / گردش کار')}</p>
+      <h2 id="dp-process">{t('Follow one file through the lab','یک فایل، از ورودی تا نتیجه')}</h2>
+      <div className="dp-story-steps" role="group" aria-label={t('Workflow steps','مرحله‌های گردش کار')}>
+        {path.map((stage, i) => <button key={stage.tab} className="btn" aria-pressed={i === step} onClick={() => setStep(i)}><span>{String(i + 1).padStart(2, '0')}</span>{t(stage.en, stage.fa)}</button>)}
+      </div>
+      <article className="dp-stage" key={current.tab}>
+        <current.icon size={38} aria-hidden="true" />
+        <div><h3>{t(current.en, current.fa)}</h3><p>{t(current.bodyEn, current.bodyFa)}</p></div>
+        <button className="btn" onClick={() => onOpenApp(current.tab)}>{t('Open this tool','باز کردن این ابزار')}</button>
+      </article>
+    </section>
 
-      <section className="grid-3">
-        <article className="card">
-          <FileSpreadsheet size={22} color="var(--cobalt)" />
-          <h3 style={{ margin: '10px 0 6px' }}>{lang === 'fa' ? 'پاک‌سازی و فارسی‌سازی دقیق' : 'Persian Normalization & Dedupe'}</h3>
-          <p style={{ margin: 0, color: 'var(--muted)', fontSize: 14 }}>
-            {lang === 'fa' ? 'اصلاح ي/ك عربی، یکسان‌سازی ارقام فارسی/لاتین، حذف ردیف خالی و حذف تکراری‌ها با پشتیبانی Undo.' : 'Fix Arabic characters, unify digits, trim cells, drop blanks, and deduplicate with Undo.'}
-          </p>
-        </article>
-        <article className="card">
-          <Shield size={22} color="var(--violet)" />
-          <h3 style={{ margin: '10px 0 6px' }}>{lang === 'fa' ? 'تشخیص الگوریتمی کدملی و کارت' : 'Checksum-Verified PII Redactor'}</h3>
-          <p style={{ margin: 0, color: 'var(--muted)', fontSize: 14 }}>
-            {lang === 'fa' ? 'تشخیص کدملی با رقم کنترلی mod-11 و شماره کارت ۱۶ رقمی با Luhn برای جلوگیری از خطای کاذب.' : 'Validates 10-digit Iranian National IDs and 16-digit Luhn cards before redacting.'}
-          </p>
-        </article>
-        <article className="card">
-          <GitCompare size={22} color="var(--emerald)" />
-          <h3 style={{ margin: '10px 0 6px' }}>{lang === 'fa' ? 'مقایسه فایل و نمودار ستون‌ها' : 'File Diff & Column Profiling'}</h3>
-          <p style={{ margin: 0, color: 'var(--muted)', fontSize: 14 }}>
-            {lang === 'fa' ? 'مقایسه سطر به سطر دو نسخه CSV/JSON و مشاهده min/max/avg و فراوانی مقادیر.' : 'Compare two CSV/JSON versions cell-by-cell and visualize column distributions.'}
-          </p>
-        </article>
-      </section>
-    </main>
-  );
+    <section className="dp-story-section dp-method" aria-labelledby="dp-method">
+      <div>
+        <p className="dp-kicker">{t('04 / INSPECTION', '۰۴ / بررسی')}</p>
+        <h2 id="dp-method">{t('Validate changes before export','پیش از خروجی، تغییرات را بسنجید')}</h2>
+        <p>{t('A useful export is not just neat. Check that the row count changed as expected, that identifiers retained their leading zeros, and that your chosen columns still mean the same thing.', 'خروجی مرتب کافی نیست. تعداد ردیف‌ها را بررسی کنید، صفرهای ابتدای شناسه را ببینید و مطمئن شوید معنی ستون‌ها تغییر نکرده است.')}</p>
+        <a className="btn" href="https://github.com/mrzroot/datapak#local-setup--verification">{t('Code and local setup', 'کد و راه‌اندازی محلی')}</a>
+      </div>
+      <figure className="dp-figure" aria-labelledby="dp-figure-title">
+        <svg viewBox="0 0 360 128" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="currentColor" strokeWidth="2"><rect x="14" y="23" width="118" height="82" rx="8"/><rect x="228" y="23" width="118" height="82" rx="8"/><path d="M25 47h96m-96 17h96m-96 17h96m118-34h96m-96 17h96m-96 17h96m-180-17h50m-13-10 13 10-13 10"/></g>
+          <path fill="currentColor" opacity=".22" d="M25 56h96v16H25zm214 17h96v16h-96z"/>
+        </svg>
+        <figcaption id="dp-figure-title">{t('Illustration: compare the working copy against its source.','شکل: نسخهٔ کاری را با منبع آن مقایسه کنید.')}</figcaption>
+      </figure>
+    </section>
+
+    <section className="dp-story-section dp-questions" aria-labelledby="dp-faq">
+      <p className="dp-kicker">{t('05 / BOUNDARIES', '۰۵ / دامنهٔ ابزار')}</p>
+      <h2 id="dp-faq">{t('Know what stays in your hands','چه چیزی همچنان با شماست؟')}</h2>
+      <details><summary>{t('Can I share the output without reviewing it?', 'می‌توانم خروجی را بدون بررسی ارسال کنم؟')}</summary><p>{t('No. Other sensitive fields, unusual formats and contextual clues may remain. Partial masks preserve fragments. Treat either mode as one review step, not guaranteed anonymization.', 'نه. فیلدهای حساس دیگر، قالب‌های نامعمول یا نشانه‌های بافتی ممکن است باقی بمانند. پوشاندن بخشی، تکه‌هایی از مقدار را نگه می‌دارد. هر دو حالت فقط یک مرحلهٔ بازبینی‌اند، نه تضمین ناشناس‌سازی.')}</p></details>
+      <details><summary>{t('What file formats should I use?', 'چه قالب فایلی استفاده کنم؟')}</summary><p>{t('Use CSV or a JSON array. For an Excel workbook, first export the worksheet as CSV. Browser memory limits how much data the local app can handle at once.', 'از CSV یا آرایهٔ JSON استفاده کنید. در اکسل، ابتدا برگه را به CSV تبدیل کنید. مقدار حافظهٔ مرورگر اندازهٔ فایل قابل‌پردازش را محدود می‌کند.')}</p></details>
+      <details><summary>{t('How do the checks work?', 'بررسی‌ها چطور کار می‌کنند؟')}</summary><p>{t('Recognizers match text patterns. National IDs and cards also get checksum checks. A checksum or correct format does not establish that an identifier is real or owned by anyone.', 'تشخیص بر پایهٔ الگوهای متنی است. کد ملی و شماره کارت بررسی رقم کنترلی هم دارند، اما قالب یا رقم کنترلی درست وجود یا مالکیت شناسه را ثابت نمی‌کند.')}</p></details>
+      <footer><Shield size={17} aria-hidden="true" />{t('The website cannot replace a release or privacy review.','این سایت جایگزین بازبینی انتشار یا حریم خصوصی نیست.')}</footer>
+    </section>
+  </main>;
 }
