@@ -108,3 +108,4 @@ tr:last-child td { border-bottom: none; }
 @media (prefers-color-scheme: dark) { :root[data-theme="auto"] { color-scheme: dark; } }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { body { transition: none; } }
+@media (max-width: 430px) { .dp-header-in { flex-wrap: wrap; } }
