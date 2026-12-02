@@ -14,12 +14,12 @@ export function DiffPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div className="grid-2">
         <div className="card">
-          <strong>{lang === 'fa' ? 'فایل اول (قبلی)' : 'Left CSV (Before)'}</strong>
-          <textarea className="textarea" style={{ marginTop: 8 }} value={leftCsv} onChange={(e) => setLeftCsv(e.target.value)} />
+          <label htmlFor="diff-before"><strong>{lang === 'fa' ? 'فایل اول (قبلی)' : 'Left CSV (Before)'}</strong></label>
+          <textarea id="diff-before" dir="auto" className="textarea" style={{ marginTop: 8 }} value={leftCsv} onChange={(e) => setLeftCsv(e.target.value)} />
         </div>
         <div className="card">
-          <strong>{lang === 'fa' ? 'فایل دوم (جدید)' : 'Right CSV (After)'}</strong>
-          <textarea className="textarea" style={{ marginTop: 8 }} value={rightCsv} onChange={(e) => setRightCsv(e.target.value)} />
+          <label htmlFor="diff-after"><strong>{lang === 'fa' ? 'فایل دوم (جدید)' : 'Right CSV (After)'}</strong></label>
+          <textarea id="diff-after" dir="auto" className="textarea" style={{ marginTop: 8 }} value={rightCsv} onChange={(e) => setRightCsv(e.target.value)} />
         </div>
       </div>
 
@@ -35,10 +35,10 @@ export function DiffPage() {
             <table>
               <thead>
                 <tr>
-                  <th>Row</th>
-                  <th>Column</th>
-                  <th>Before</th>
-                  <th>After</th>
+                  <th scope="col">{lang === 'fa' ? 'ردیف' : 'Row'}</th>
+                  <th scope="col">{lang === 'fa' ? 'ستون' : 'Column'}</th>
+                  <th scope="col">{lang === 'fa' ? 'قبل' : 'Before'}</th>
+                  <th scope="col">{lang === 'fa' ? 'بعد' : 'After'}</th>
                 </tr>
               </thead>
               <tbody>
