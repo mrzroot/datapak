@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { RotateCcw, Sparkles } from 'lucide-react';
 import { label } from '../lib/i18n';
-import { useDataStore } from '../store/useDataStore';
+import { formatActionNotice, useDataStore } from '../store/useDataStore';
 
 export function CleanPipelinePage() {
-  const { lang, table, history, lastActionSummary, applyTrim, applyRemoveEmpty, applyDedupe, applyNormalizePersian, undo, loadDemoDataset } = useDataStore();
+  const { lang, table, history, lastAction, applyTrim, applyRemoveEmpty, applyDedupe, applyNormalizePersian, undo, loadDemoDataset } = useDataStore();
   const [dedupeCol, setDedupeCol] = useState('');
   const [digitMode, setDigitMode] = useState<'latin' | 'persian'>('latin');
+  const summaryText = formatActionNotice(lastAction, lang);
 
   if (!table.columns.length) {
     return (
@@ -19,8 +20,8 @@ export function CleanPipelinePage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      {lastActionSummary && (
-        <div className="badge ok" style={{ padding: '10px 14px', borderRadius: 8 }}>{lastActionSummary}</div>
+      {summaryText && (
+        <div className="badge ok" style={{ padding: '10px 14px', borderRadius: 8 }}>{summaryText}</div>
       )}
 
       <div className="grid-2">

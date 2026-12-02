@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
-export function HeroMatrix3D() {
+import type { Lang } from '../types';
+
+interface Props {
+  lang?: Lang;
+}
+
+export function HeroMatrix3D({ lang = 'fa' }: Props) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [organized, setOrganized] = useState(true);
   const organizedRef = useRef(true);
@@ -145,7 +151,9 @@ export function HeroMatrix3D() {
         onClick={() => setOrganized((v) => !v)}
         style={{ position: 'absolute', bottom: 12, insetInlineEnd: 12 }}
       >
-        {organized ? 'Matrix: Clean (Click to Scatter)' : 'Matrix: Raw (Click to Clean)'}
+        {organized
+          ? (lang === 'fa' ? 'ماتریس: مرتب (کلیک = پراکندگی)' : 'Matrix: Clean (Click to Scatter)')
+          : (lang === 'fa' ? 'ماتریس: خام (کلیک = مرتب‌سازی)' : 'Matrix: Raw (Click to Clean)')}
       </button>
     </div>
   );

@@ -16,6 +16,11 @@ export function App() {
   const { lang, theme, setLang, setTheme } = useDataStore();
   const [route, setRoute] = useState(parseHash);
 
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('lang');
+    if (q === 'fa' || q === 'en') setLang(q);
+  }, [setLang]);
+
   useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr'; }, [lang]);
   useEffect(() => { document.documentElement.setAttribute('data-theme', theme); }, [theme]);
   useEffect(() => {

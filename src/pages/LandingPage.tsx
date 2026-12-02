@@ -20,6 +20,8 @@ export function LandingPage({ onOpenApp }: Props) {
     'mask',
   );
 
+  const badgeCount = lang === 'fa' ? redacted.replacements.toLocaleString('fa-IR') : redacted.replacements;
+
   return (
     <main className="dp-wrap" style={{ paddingBottom: 56 }}>
       <section style={{ padding: '42px 0 32px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: 30, alignItems: 'center' }}>
@@ -54,7 +56,7 @@ export function LandingPage({ onOpenApp }: Props) {
           </div>
         </div>
 
-        <HeroMatrix3D />
+        <HeroMatrix3D lang={lang} />
       </section>
 
       {/* Live PII Redactor Sandbox */}
@@ -65,7 +67,7 @@ export function LandingPage({ onOpenApp }: Props) {
             {lang === 'fa' ? 'تست زنده سانسور داده‌های حساس ایرانی (کدملی، شبا، موبایل، ایمیل)' : 'Live Iranian PII Redaction Sandbox'}
           </strong>
           <span className="badge warn">
-            {lang === 'fa' ? `${redacted.replacements} مورد شناسایی و ماسک شد` : `${redacted.replacements} sensitive matches masked`}
+            {lang === 'fa' ? `${badgeCount} مورد شناسایی و ماسک شد` : `${badgeCount} sensitive matches masked`}
           </span>
         </div>
         <div className="grid-2">

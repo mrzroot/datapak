@@ -10,6 +10,32 @@ import { parseCsv, parseJsonDataset } from '../lib/parser';
 import { redactTablePii } from '../lib/pii';
 import type { DataTable, Lang, PiiMatchKind, ThemeMode } from '../types';
 
+export interface ActionNotice {
+  key: 'trimmed' | 'removed_empty' | 'deduped' | 'normalized_persian' | 'redacted';
+  count?: number;
+}
+
+export function formatActionNotice(notice: ActionNotice | null, lang: Lang): string {
+  if (!notice) return '';
+  const n = notice.count ?? 0;
+  switch (notice.key) {
+    case 'trimmed':
+      return lang === 'fa' ? 'فاصله‌های اضافه همه سلول‌ها حذف شد.' : 'Trimmed whitespace in all cells.';
+    case 'removed_empty':
+      return lang === 'fa' ? `${n} ردیف خالی حذف شد.` : `Removed ${n} empty rows.`;
+    case 'deduped':
+      return lang === 'fa' ? `${n} ردیف تکراری حذف شد.` : `Removed ${n} duplicate rows.`;
+    case 'normalized_persian':
+      return lang === 'fa'
+        ? 'حروف عربی (ي/ك) به فارسی و ارقام استاندارد شدند.'
+        : 'Normalized Persian letters (ي/ك → ی/ک) and digits.';
+    case 'redacted':
+      return lang === 'fa'
+        ? `${n} مورد داده حساس با موفقیت سانسور شد.`
+        : `Redacted ${n} sensitive matches.`;
+  }
+}
+
 export interface DataState {
   lang: Lang;
   theme: ThemeMode;
@@ -17,7 +43,7 @@ export interface DataState {
   history: DataTable[];
   fileName: string;
   isDemoData: boolean;
-  lastActionSummary: string;
+  lastAction: ActionNotice | null;
   setLang: (lang: Lang) => void;
   setTheme: (theme: ThemeMode) => void;
   loadCsvText: (text: string, name?: string) => void;
@@ -41,19 +67,19 @@ export const useDataStore = create<DataState>((set, get) => ({
   history: [],
   fileName: '',
   isDemoData: false,
-  lastActionSummary: '',
+  lastAction: null,
 
   setLang: (lang) => set({ lang }),
   setTheme: (theme) => set({ theme }),
 
   loadCsvText: (text, name = 'dataset.csv') => {
     const table = parseCsv(text);
-    set({ table, history: [], fileName: name, isDemoData: false, lastActionSummary: '' });
+    set({ table, history: [], fileName: name, isDemoData: false, lastAction: null });
   },
 
   loadJsonText: (text, name = 'dataset.json') => {
     const table = parseJsonDataset(text);
-    set({ table, history: [], fileName: name, isDemoData: false, lastActionSummary: '' });
+    set({ table, history: [], fileName: name, isDemoData: false, lastAction: null });
   },
 
   loadDemoDataset: () => {
@@ -63,63 +89,55 @@ export const useDataStore = create<DataState>((set, get) => ({
       history: [],
       fileName: 'demo-dirty-customers.csv',
       isDemoData: true,
-      lastActionSummary: '',
+      lastAction: null,
     });
   },
 
   applyTrim: () => {
-    const { table, history, lang } = get();
+    const { table, history } = get();
     set({
       history: [...history.slice(-15), table],
       table: trimAllCells(table),
-      lastActionSummary: lang === 'fa' ? 'فاصله‌های اضافه همه سلول‌ها حذف شد.' : 'Trimmed whitespace in all cells.',
+      lastAction: { key: 'trimmed' },
     });
   },
 
   applyRemoveEmpty: () => {
-    const { table, history, lang } = get();
+    const { table, history } = get();
     const res = removeEmptyRows(table);
     set({
       history: [...history.slice(-15), table],
       table: res.table,
-      lastActionSummary:
-        lang === 'fa' ? `${res.removedCount} ردیف خالی حذف شد.` : `Removed ${res.removedCount} empty rows.`,
+      lastAction: { key: 'removed_empty', count: res.removedCount },
     });
   },
 
   applyDedupe: (keyColumn) => {
-    const { table, history, lang } = get();
+    const { table, history } = get();
     const res = deduplicateRows(table, keyColumn);
     set({
       history: [...history.slice(-15), table],
       table: res.table,
-      lastActionSummary:
-        lang === 'fa' ? `${res.removedCount} ردیف تکراری حذف شد.` : `Removed ${res.removedCount} duplicate rows.`,
+      lastAction: { key: 'deduped', count: res.removedCount },
     });
   },
 
   applyNormalizePersian: (digitMode) => {
-    const { table, history, lang } = get();
+    const { table, history } = get();
     set({
       history: [...history.slice(-15), table],
       table: normalizePersianTable(table, digitMode),
-      lastActionSummary:
-        lang === 'fa'
-          ? 'حروف عربی (ي/ك) به فارسی و ارقام استاندارد شدند.'
-          : 'Normalized Persian letters (ي/ك → ی/ک) and digits.',
+      lastAction: { key: 'normalized_persian' },
     });
   },
 
   applyRedactPii: (kinds, mode) => {
-    const { table, history, lang } = get();
+    const { table, history } = get();
     const res = redactTablePii(table, kinds, mode);
     set({
       history: [...history.slice(-15), table],
       table: res.table,
-      lastActionSummary:
-        lang === 'fa'
-          ? `${res.redactedCount} مورد داده حساس با موفقیت سانسور شد.`
-          : `Redacted ${res.redactedCount} sensitive matches.`,
+      lastAction: { key: 'redacted', count: res.redactedCount },
     });
   },
 
@@ -127,9 +145,9 @@ export const useDataStore = create<DataState>((set, get) => ({
     const { history } = get();
     if (!history.length) return;
     const prev = history[history.length - 1];
-    set({ table: prev, history: history.slice(0, -1), lastActionSummary: '' });
+    set({ table: prev, history: history.slice(0, -1), lastAction: null });
   },
 
   clearDataset: () =>
-    set({ table: EMPTY_TABLE, history: [], fileName: '', isDemoData: false, lastActionSummary: '' }),
+    set({ table: EMPTY_TABLE, history: [], fileName: '', isDemoData: false, lastAction: null }),
 }));
