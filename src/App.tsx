@@ -1,21 +1,27 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { label } from './lib/i18n';
+import type { ThemeMode } from './types';
 import { AppShell } from './pages/AppShell';
 import { LandingPage } from './pages/LandingPage';
 import { useDataStore } from './store/useDataStore';
 
+const appTabs = ['workspace', 'clean', 'pii', 'diff', 'charts'];
+
 function parseHash(): { mode: 'landing' | 'app'; tab: string } {
-  const h = window.location.hash.replace(/^#/, '');
-  if (h.startsWith('/app')) {
-    return { mode: 'app', tab: h.split('/')[2] || 'workspace' };
-  }
-  return { mode: 'landing', tab: 'workspace' };
+  const [, mode, requestedTab] = window.location.hash.slice(1).split('/');
+  const tab = appTabs.includes(requestedTab) ? requestedTab : 'workspace';
+  return { mode: mode === 'app' ? 'app' : 'landing', tab };
 }
 
 export function App() {
   const { lang, theme, setLang, setTheme } = useDataStore();
   const [route, setRoute] = useState(parseHash);
 
+  useLayoutEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+    document.documentElement.dataset.theme = theme;
+  }, [lang, theme]);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get('lang');
     if (q === 'fa' || q === 'en') setLang(q);
@@ -46,8 +52,14 @@ export function App() {
             <span>{label(lang, 'brand')}</span>
           </a>
           <div className="dp-actions">
-            <button className="btn sm" onClick={() => setLang(lang === 'fa' ? 'en' : 'fa')}>{lang === 'fa' ? 'EN' : 'فا'}</button>
-            <button className="btn sm" onClick={() => setTheme(theme === 'auto' ? 'light' : theme === 'light' ? 'dark' : 'auto')}>{theme}</button>
+            <button className="btn sm" type="button" lang={lang === 'fa' ? 'en' : 'fa'}
+              aria-label={lang === 'fa' ? 'English' : 'فارسی'} onClick={() => setLang(lang === 'fa' ? 'en' : 'fa')}>{lang === 'fa' ? 'EN' : 'فا'}</button>
+            <select className="btn sm" aria-label={lang === 'fa' ? 'پوسته' : 'Theme'} value={theme}
+              onChange={event => setTheme(event.target.value as ThemeMode)}>
+              <option value="auto">{lang === 'fa' ? 'پوسته سیستم' : 'System theme'}</option>
+              <option value="light">{lang === 'fa' ? 'روشن' : 'Light'}</option>
+              <option value="dark">{lang === 'fa' ? 'تیره' : 'Dark'}</option>
+            </select>
             {route.mode === 'landing' ? (
               <button className="btn sm primary" onClick={() => go('/app/workspace')}>{label(lang, 'openApp')}</button>
             ) : (

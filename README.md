@@ -1,5 +1,7 @@
 # DataPak (دیتاپاک)
 
+[Open the DataPak workbench](https://mrzroot.github.io/datapak/?lang=en)
+
 **Privacy-first, 100% client-side CSV/JSON cleaning, Iranian PII redaction, file diffing, and profiling laboratory.**  
 [نسخه فارسی README.fa.md](./README.fa.md)
 
