@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { readLanguage, readTheme, saveLanguage, saveTheme } from '../lib/preferences';
 import {
   deduplicateRows,
   normalizePersianTable,
@@ -61,16 +62,22 @@ export interface DataState {
 const EMPTY_TABLE: DataTable = { columns: [], rows: [] };
 
 export const useDataStore = create<DataState>((set, get) => ({
-  lang: 'fa',
-  theme: 'auto',
+  lang: readLanguage(),
+  theme: readTheme(),
   table: EMPTY_TABLE,
   history: [],
   fileName: '',
   isDemoData: false,
   lastAction: null,
 
-  setLang: (lang) => set({ lang }),
-  setTheme: (theme) => set({ theme }),
+  setLang: (lang) => {
+    saveLanguage(lang);
+    set({ lang });
+  },
+  setTheme: (theme) => {
+    saveTheme(theme);
+    set({ theme });
+  },
 
   loadCsvText: (text, name = 'dataset.csv') => {
     const table = parseCsv(text);
